@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23245c45'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='sans-serif' font-size='24' font-weight='700' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+  <title>Memorama — juega con álgebra</title>
+  <meta name="description" content="Aprende las reglas y juega Memorama: un reto de factorización para 1 a 4 personas.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #72766d;
+      --paper: #f7f5ef;
+      --card: #fffefa;
+      --line: #e5e2d9;
+      --green: #245c45;
+      --green-dark: #194533;
+      --lime: #d7ed7b;
+      --coral: #ef8065;
+      --blue: #a7c8e8;
+      --yellow: #f4cd67;
+      --shadow: 0 18px 50px #24281c12;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .topbar {
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { width: 35px; height: 35px; border-radius: 11px; background: var(--green); color: white; display: grid; place-items: center; font-size: 19px; transform: rotate(-5deg); }
+    .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
+    .nav { display: flex; gap: 30px; align-items: center; font-size: 13px; font-weight: 650; }
+    .nav a { text-decoration: none; color: #565a51; }
+    .nav a:hover { color: var(--green); }
+    .nav .nav-cta { padding: 11px 17px; background: var(--green); color: white; border-radius: 999px; }
+
+    .hero {
+      width: min(1200px, calc(100% - 48px));
+      min-height: 490px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      align-items: center;
+      gap: 42px;
+      padding: 60px 0 72px;
+    }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+    h1 { margin: 19px 0 18px; max-width: 650px; font-size: clamp(46px, 5.5vw, 68px); line-height: .99; letter-spacing: -.075em; font-weight: 760; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { max-width: 480px; color: #676b62; font-size: 16px; line-height: 1.7; }
+    .hero-actions { display: flex; align-items: center; gap: 13px; margin-top: 28px; }
+    .button { border: 0; border-radius: 999px; padding: 14px 20px; font-size: 13px; font-weight: 750; transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--green); color: white; box-shadow: 0 7px 16px #245c4523; }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-quiet { background: transparent; color: var(--ink); }
+    .hero-note { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; margin-top: 26px; }
+    .hero-note strong { color: var(--ink); }
+    .avatar-stack { display: flex; padding-left: 5px; }
+    .avatar-stack span { width: 25px; height: 25px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--paper); display: grid; place-items: center; font-size: 10px; background: var(--yellow); }
+    .avatar-stack span:nth-child(2) { background: var(--blue); }
+    .avatar-stack span:nth-child(3) { background: var(--coral); }
+
+    .hero-art { min-height: 350px; position: relative; display: grid; place-items: center; }
+    .art-halo { position: absolute; width: min(390px, 90%); aspect-ratio: 1; background: #e9edda; border-radius: 50%; }
+    .float-card {
+      position: absolute; width: 148px; height: 202px; border: 1px solid #e8e5dc; border-radius: 17px; background: var(--card); box-shadow: 0 18px 42px #23291a16;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 16px; font-weight: 700;
+    }
+    .float-card .mini-label { color: #92958a; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .float-card .formula { font-family: Georgia, "Times New Roman", serif; font-size: 24px; text-align: center; }
+    .float-card .corner { align-self: flex-end; color: var(--green); font-size: 14px; }
+    .float-card.one { transform: rotate(-13deg) translate(-88px, 7px); z-index: 1; }
+    .float-card.two { transform: rotate(9deg) translate(78px, -1px); z-index: 2; background: var(--green); color: white; border: 0; }
+    .float-card.two .mini-label, .float-card.two .corner { color: #d8e6d9; }
+    .art-sticker { position: absolute; z-index: 3; right: 2%; bottom: 4%; width: 100px; height: 100px; display: grid; place-items: center; text-align: center; border-radius: 50%; background: var(--lime); color: var(--green-dark); font-size: 12px; line-height: 1.25; font-weight: 800; transform: rotate(8deg); }
+    .art-spark { position: absolute; left: 7%; top: 13%; color: var(--coral); font-size: 43px; }
+
+    .stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stats-inner { width: min(1200px, calc(100% - 48px)); margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 23px 0; }
+    .stat { display: flex; justify-content: center; align-items: center; gap: 13px; border-right: 1px solid var(--line); }
+    .stat:last-child { border: 0; }
+    .stat strong { font-size: 23px; letter-spacing: -.06em; }
+    .stat span { max-width: 90px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+    .section { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 100px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 32px; }
+    .section-head h2 { margin: 10px 0 0; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.065em; line-height: 1.05; }
+    .section-head p { max-width: 330px; margin: 0 0 2px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .rules-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+    .rules-card { background: var(--card); border: 1px solid var(--line); border-radius: 19px; padding: 28px; box-shadow: var(--shadow); }
+    .rules-card.highlight { background: var(--green); color: white; border-color: var(--green); }
+    .rule-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .rule-title h3 { margin: 0; font-size: 17px; letter-spacing: -.03em; }
+    .rule-title span { padding: 7px 10px; border-radius: 999px; background: #f1f0e9; color: var(--muted); font-size: 10px; font-weight: 750; }
+    .highlight .rule-title span { background: #ffffff20; color: #e3eddf; }
+    .steps { display: grid; gap: 20px; }
+    .step { display: grid; grid-template-columns: 33px 1fr; gap: 13px; align-items: start; }
+    .step-num { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #edf2e8; color: var(--green); font-size: 11px; font-weight: 800; }
+    .highlight .step-num { background: #ffffff20; color: var(--lime); }
+    .step p { margin: 2px 0 0; color: #686c63; font-size: 13px; line-height: 1.55; }
+    .highlight .step p { color: #e0e8df; }
+    .highlight .step p strong { color: white; }
+    .solo-copy { margin: 0 0 21px; color: #686c63; font-size: 13px; line-height: 1.65; }
+    .highlight .solo-copy { color: #e0e8df; }
+    .solo-banner { border-radius: 13px; background: #f2f4e9; padding: 15px; color: var(--green); font-size: 12px; line-height: 1.55; font-weight: 650; }
+    .highlight .solo-banner { background: #ffffff18; color: #e0edbb; }
+    .turn-note { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 15px; border-radius: 12px; background: #fff6e2; color: #6a5630; font-size: 11px; line-height: 1.5; }
+    .turn-note b { font-size: 19px; }
+
+    .play-section { width: 100%; background: #eeeee6; padding: 88px 0 100px; }
+    .play-inner { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+    .play-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .play-head h2 { margin: 10px 0 0; font-size: clamp(32px, 4vw, 48px); letter-spacing: -.065em; }
+    .play-head p { max-width: 320px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .game-shell { overflow: hidden; border: 1px solid #e0dfd5; border-radius: 20px; background: #fbfaf6; box-shadow: var(--shadow); }
+    .game-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 17px 21px; border-bottom: 1px solid var(--line); }
+    .game-label { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 750; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #bdc2b6; }
+    .live-dot.on { background: #60a77b; box-shadow: 0 0 0 4px #60a77b20; }
+    .toolbar-actions { display: flex; gap: 9px; }
+    .small-button { border: 1px solid var(--line); background: white; color: #555950; border-radius: 999px; padding: 9px 13px; font-size: 11px; font-weight: 700; }
+    .small-button:hover { border-color: #b6c8b3; color: var(--green); }
+    .setup { padding: 38px 24px 44px; text-align: center; }
+    .setup h3 { margin: 0 0 9px; font-size: 24px; letter-spacing: -.05em; }
+    .setup > p { margin: 0 auto 24px; max-width: 410px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .setup-controls { width: min(500px, 100%); margin: 0 auto; text-align: left; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: #efeee8; border-radius: 12px; }
+    .mode-option { border: 0; border-radius: 9px; padding: 11px; background: transparent; color: #777a71; font-size: 12px; font-weight: 700; }
+    .mode-option.active { background: white; color: var(--green); box-shadow: 0 2px 8px #0000000c; }
+    .setup-fields { margin: 19px 0 20px; }
+    .field-label { display: block; margin-bottom: 8px; color: #686c63; font-size: 11px; font-weight: 700; }
+    .setup-fields select, .setup-fields input { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
+    .player-name-list { display: grid; gap: 8px; margin-top: 9px; }
+    .setup .button { width: 100%; }
+    .setup-hint { display: block; margin-top: 13px; color: #92958c; font-size: 10px; text-align: center; }
+    .game-board-area { display: none; padding: 19px 22px 24px; }
+    .game-board-area.visible { display: block; }
+    .game-statusbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .turn-chip { justify-self: start; display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 12px; font-weight: 800; }
+    .turn-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+    .timer { display: flex; align-items: center; gap: 8px; color: #71756b; font-size: 11px; }
+    .timer strong { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+    .timer.urgent strong { color: #cb513e; }
+    .deck-count { justify-self: end; color: #85897f; font-size: 11px; }
+    .score-row { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 2px; }
+    .score-chip { min-width: 98px; flex: 1; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: white; }
+    .score-chip.active { border-color: #91b196; box-shadow: inset 0 0 0 1px #91b196; }
+    .score-name { overflow: hidden; color: #74776f; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .score-value { margin-top: 3px; font-size: 17px; font-weight: 800; letter-spacing: -.04em; }
+    .score-value small { color: #96998f; font-size: 9px; font-weight: 650; letter-spacing: 0; }
+    .board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+    .memory-card { position: relative; display: grid; place-items: center; min-height: 86px; padding: 9px; overflow: hidden; border: 1px solid #dfe1d7; border-radius: 11px; background: white; color: var(--ink); text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: clamp(10px, 1.25vw, 15px); line-height: 1.25; transition: transform .15s, background .18s, color .18s, border .18s; }
+    .memory-card:hover:not(:disabled) { transform: translateY(-2px); border-color: #8cae91; }
+    .memory-card.face-down { background: var(--green); border-color: var(--green); color: white; }
+    .memory-card.face-down::before { content: "∑"; color: #d9e8d8; font-size: 23px; font-family: Georgia, serif; }
+    .memory-card.face-down .card-text { display: none; }
+    .memory-card.matched { background: #e8f0da; border-color: #d1dfbd; color: #35533a; }
+    .memory-card:disabled { cursor: default; }
+    .memory-card.problem { font-family: inherit; font-size: clamp(9px, 1vw, 12px); }
+    .decision-panel { display: none; margin-top: 16px; padding: 15px; border-radius: 13px; background: #f0f3e8; text-align: center; }
+    .decision-panel.visible { display: block; }
+    .decision-panel p { margin: 0 0 11px; color: #53594e; font-size: 12px; font-weight: 700; }
+    .decision-actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+    .decision-actions button { min-width: 142px; }
+    .button-outline { border: 1px solid #d5dacd; border-radius: 999px; padding: 10px 15px; background: white; color: var(--green); font-size: 11px; font-weight: 750; }
+    .button-outline:hover { background: #e6eddc; }
+    .feedback { min-height: 21px; margin: 11px 0 0; color: #787c72; text-align: center; font-size: 11px; }
+    .end-panel { display: none; padding: 35px 20px; text-align: center; }
+    .end-panel.visible { display: block; }
+    .end-panel .end-icon { font-size: 38px; }
+    .end-panel h3 { margin: 11px 0 7px; font-size: 25px; letter-spacing: -.05em; }
+    .end-panel p { margin: 0 auto 18px; max-width: 460px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .response-list { display: grid; gap: 8px; max-width: 540px; margin: 12px auto 0; }
+    .response-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #dfe3d6; border-radius: 10px; background: white; font-size: 11px; }
+    .response-row span { color: #697064; }
+    .response-actions { display: flex; gap: 6px; }
+    .response-actions button { border: 0; border-radius: 999px; padding: 7px 10px; background: #eef2e8; color: var(--green); font-size: 10px; font-weight: 750; }
+    .response-actions button:hover { background: #dfe9d5; }
+    .instructions-foot { margin-top: 12px; color: #90948a; font-size: 10px; text-align: center; }
+
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 26px 0 32px; color: #86897f; font-size: 10px; }
+    footer strong { color: #565950; }
+
+    @media (max-width: 760px) {
+      .topbar, .hero, .stats-inner, .section, .play-inner, footer { width: min(100% - 34px, 560px); }
+      .topbar { height: 68px; }
+      .nav { gap: 13px; font-size: 11px; }
+      .nav a:nth-child(1) { display: none; }
+      .nav .nav-cta { padding: 10px 13px; }
+      .hero { grid-template-columns: 1fr; gap: 0; padding: 53px 0 45px; }
+      .hero h1 { max-width: 520px; }
+      .hero-art { min-height: 315px; margin-top: 8px; }
+      .art-halo { width: 290px; }
+      .float-card { width: 125px; height: 175px; padding: 13px; }
+      .float-card .formula { font-size: 20px; }
+      .art-sticker { width: 80px; height: 80px; font-size: 10px; right: 3%; }
+      .stats-inner { grid-template-columns: repeat(3, 1fr); padding: 17px 0; }
+      .stat { gap: 7px; }
+      .stat strong { font-size: 18px; }
+      .stat span { font-size: 9px; max-width: 65px; }
+      .section { padding: 72px 0; }
+      .section-head, .play-head { align-items: start; flex-direction: column; gap: 12px; }
+      .section-head p, .play-head p { max-width: 440px; }
+      .rules-grid { grid-template-columns: 1fr; }
+      .rules-card { padding: 23px; }
+      .play-section { padding: 68px 0 74px; }
+      .game-toolbar { padding: 14px; }
+      .toolbar-actions .small-button { padding: 8px 10px; font-size: 10px; }
+      .game-board-area { padding: 14px 11px 18px; }
+      .board { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .memory-card { min-height: 71px; padding: 6px; font-size: 12px; border-radius: 9px; }
+      .memory-card.problem { font-size: 9px; }
+      .game-statusbar { grid-template-columns: 1fr auto; }
+      .timer { grid-column: 2; grid-row: 1; }
+      .deck-count { display: none; }
+      footer { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .nav { gap: 7px; }
+      .nav a:nth-child(2) { display: none; }
+      .hero-actions { align-items: start; flex-direction: column; }
+      .hero-note { margin-top: 19px; }
+      .stat { flex-direction: column; text-align: center; }
+      .stat span { max-width: 80px; }
+      .memory-card { min-height: 65px; font-size: 11px; }
+      .response-row { align-items: start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Memorama, inicio">
+      <span class="brand-mark">M</span>
+      <span>memorama<small>álgebra en juego</small></span>
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="#como-jugar">Cómo jugar</a>
+      <a href="#partida">El juego</a>
+      <a class="nav-cta" href="#partida">Jugar ahora <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Un juego para pensar en pareja</span>
+        <h1>Encuentra el par.<br><em>Desafía tu mente.</em></h1>
+        <p class="hero-copy">Voltea, observa y conecta cada expresión algebraica con su factorización. La memoria y las matemáticas se encuentran en este reto para jugar de 1 a 4 personas.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#partida">Empezar a jugar <span aria-hidden="true">→</span></a>
+          <a class="button button-quiet" href="#como-jugar">Ver las reglas ↓</a>
+        </div>
+        <div class="hero-note">
+          <div class="avatar-stack" aria-hidden="true"><span>A</span><span>×</span><span>+</span></div>
+          <span><strong>48 cartas</strong> · 24 pares · 1 gran reto</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Dos cartas de memorama con una expresión algebraica y su factorización">
+        <div class="art-halo"></div>
+        <span class="art-spark" aria-hidden="true">✳</span>
+        <div class="float-card one">
+          <span class="mini-label">Expresión</span>
+          <span class="formula">x² − 7x + 12</span>
+          <span class="corner">01</span>
+        </div>
+        <div class="float-card two">
+          <span class="mini-label">Factorización</span>
+          <span class="formula">(x − 3)(x − 4)</span>
+          <span class="corner">¡Par!</span>
+        </div>
+        <div class="art-sticker">¡Ponte a<br>prueba!</div>
+      </div>
+    </section>
+
+    <div class="stats" aria-label="Datos del juego">
+      <div class="stats-inner">
+        <div class="stat"><strong>01—04</strong><span>personas por partida</span></div>
+        <div class="stat"><strong>20 s</strong><span>para decidir tu jugada</span></div>
+        <div class="stat"><strong>24</strong><span>pares de álgebra</span></div>
+      </div>
+    </div>
+
+    <section class="section" id="como-jugar">
+      <div class="section-head">
+        <div><span class="eyebrow">Las reglas</span><h2>Fácil de aprender.<br>Difícil de dominar.</h2></div>
+        <p>Prepara las cartas, piensa rápido y presta atención a cada turno. ¿Listos para jugar?</p>
+      </div>
+      <div class="rules-grid">
+        <article class="rules-card">
+          <div class="rule-title"><h3>En grupo</h3><span>2–4 personas</span></div>
+          <div class="steps">
+            <div class="step"><span class="step-num">01</span><p><strong>Mezclen</strong> las 48 cartas y colóquenlas boca abajo en una cuadrícula sobre una superficie plana.</p></div>
+            <div class="step"><span class="step-num">02</span><p>Empieza la persona de <strong>menor edad</strong>. Después, los turnos siguen en sentido de las manecillas del reloj.</p></div>
+            <div class="step"><span class="step-num">03</span><p>En tu turno, voltea <strong>2 cartas</strong> para que todos puedan verlas.</p></div>
+            <div class="step"><span class="step-num">04</span><p>Tienes <strong>20 segundos</strong> para decidir si forman un par. Si se acaba el tiempo o respondes mal, los demás pueden responder y ganar ese par.</p></div>
+            <div class="step"><span class="step-num">05</span><p>Al terminar, gana quien haya reunido <strong>más cartas</strong>.</p></div>
+          </div>
+          <div class="turn-note"><b aria-hidden="true">↻</b><span><strong>¿Empate?</strong> Jueguen una ronda extra usando solo 3 pares.</span></div>
+        </article>
+        <article class="rules-card highlight">
+          <div class="rule-title"><h3>Modo solitario</h3><span>1 persona</span></div>
+          <p class="solo-copy">Las mismas reglas, pero esta vez juegas contra el reloj. Encuentra las 24 parejas de expresiones y factorizaciones en el menor tiempo posible.</p>
+          <div class="steps">
+            <div class="step"><span class="step-num">1</span><p>Voltea dos cartas y busca la expresión que corresponde a su factorización.</p></div>
+            <div class="step"><span class="step-num">2</span><p>Las parejas acertadas se quedan boca arriba. Recuerda dónde viste cada carta.</p></div>
+            <div class="step"><span class="step-num">3</span><p>¡Completa el tablero y mira tu tiempo final!</p></div>
+          </div>
+          <div class="solo-banner" style="margin-top:24px">Consejo: las cartas incluyen trinomios, productos notables y problemas de área y volumen.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="play-section" id="partida">
+      <div class="play-inner">
+        <div class="play-head">
+          <div><span class="eyebrow">Tu turno</span><h2>¿Listo para jugar?</h2></div>
+          <p>Practica con las 48 cartas del instructivo. ¿Cuántas parejas puedes encontrar?</p>
+        </div>
+        <div class="game-shell">
+          <div class="game-toolbar">
+            <div class="game-label"><span id="liveDot" class="live-dot"></span><span id="gameLabel">Partida nueva</span></div>
+            <div class="toolbar-actions">
+              <button id="restartButton" class="small-button" type="button" hidden>↻ Reiniciar</button>
+              <button id="setupButton" class="small-button" type="button" hidden>Cambiar modo</button>
+            </div>
+          </div>
+          <div class="setup" id="setupPanel">
+            <h3>Elige cómo quieres jugar</h3>
+            <p>¿Te animas a encontrar las 24 parejas tú solo o prefieres competir con amigos?</p>
+            <div class="setup-controls">
+              <div class="mode-switch" role="group" aria-label="Modo de juego">
+                <button class="mode-option active" type="button" data-mode="solo" aria-pressed="true">🙋 Solo</button>
+                <button class="mode-option" type="button" data-mode="group" aria-pressed="false">👥 En grupo</button>
+              </div>
+              <div class="setup-fields" id="playerSetup"></div>
+              <button class="button button-primary" id="startButton" type="button">Comenzar partida →</button>
+              <span class="setup-hint">Sin registros ni descargas. Solo hace falta buena memoria.</span>
+            </div>
+          </div>
+          <div id="gameBoardArea" class="game-board-area">
+            <div class="game-statusbar">
+              <div class="turn-chip" id="turnLabel">Tu turno</div>
+              <div class="timer" id="timerLabel" aria-live="polite"><span>⏱</span><strong id="timerValue">00:00</strong></div>
+              <div class="deck-count" id="deckCount">48 cartas</div>
+            </div>
+            <div class="score-row" id="scoreRow"></div>
+            <div class="board" id="board" aria-label="Tablero de cartas"></div>
+            <div class="decision-panel" id="decisionPanel">
+              <p id="decisionPrompt">¿Las dos cartas forman un par?</p>
+              <div class="decision-actions" id="decisionActions"></div>
+            </div>
+            <p class="feedback" id="feedback" aria-live="polite"></p>
+            <p class="instructions-foot" id="instructionsFoot">Voltea dos cartas para empezar.</p>
+          </div>
+          <div id="endPanel" class="end-panel">
+            <div class="end-icon" id="endIcon">🎉</div>
+            <h3 id="endTitle">¡Partida terminada!</h3>
+            <p id="endMessage"></p>
+            <button id="tiebreakButton" class="button button-primary" type="button" hidden>Jugar desempate · 3 pares →</button>
+            <button id="playAgainButton" class="button button-primary" type="button">Jugar otra vez →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span><strong>Memorama · Álgebra en juego</strong></span>
+    <span>Una versión interactiva del instructivo del juego.</span>
+  </footer>
+
+  <script>
+    const pairs = [
+      ["x² − 7x + 12", "(x − 3)(x − 4)"],
+      ["9x³y − x²y", "x²y(3x − 1)(3x + 1)"],
+      ["6x³ − x² − 19x − 6", "(2x + 3)(3x + 1)(x − 2)"],
+      ["x² + 6x + 9", "(x + 3)²"],
+      ["x² − 4y²", "(x − 2y)(x + 2y)"],
+      ["2x² + 7x + 3", "(2x + 1)(x + 3)"],
+      ["12x² + 18x", "6x(2x + 3)"],
+      ["4p² − 8p − 21", "(2p − 7)(2p + 3)"],
+      ["x³ + 6x² + 12x + 8", "(x + 2)³"],
+      ["Mauricio compró un espejo. Su área es 4x² + 12xy + 9y². ¿Cuáles son sus dimensiones?", "(2x + 3y) por (2x + 3y)"],
+      ["Paulo sabe que el área de su monitor es x² + 35x + 250. ¿Cuánto mide?", "(x + 25) de largo por (x + 10) de ancho"],
+      ["¿Qué dimensiones tiene un cartón de leche con volumen x³ + 5x² − x − 5?", "(x − 1), (x + 1) y (x + 5)"],
+      ["8x² − 20", "4(2x² − 5)"],
+      ["81 − x²", "(9 − x)(9 + x)"],
+      ["y² + 22y + 121", "(y + 11)²"],
+      ["c² + 18c + 81", "(c + 9)²"],
+      ["7x² − 19x − 6", "(7x + 2)(x − 3)"],
+      ["Un rectángulo tiene área 5x² + 13x − 6. ¿Cuánto miden sus lados?", "(5x − 2) y (x + 3)"],
+      ["12x² − 84", "12(x² − 7)"],
+      ["225 − q²", "(15 − q)(15 + q)"],
+      ["m² − 26m + 169", "(m − 13)²"],
+      ["n² + 28x + 195", "(n + 13)(n + 15)"],
+      ["8b² + 6x − 17", "(2b − 17)(4b + 1) o (8b − 17)(b + 1)"],
+      ["r² − 70r + 1225", "(r − 35)²"]
+    ];
+
+    const setupPanel = document.getElementById("setupPanel");
+    const playerSetup = document.getElementById("playerSetup");
+    const gameBoardArea = document.getElementById("gameBoardArea");
+    const endPanel = document.getElementById("endPanel");
+    const board = document.getElementById("board");
+    const decisionPanel = document.getElementById("decisionPanel");
+    const decisionActions = document.getElementById("decisionActions");
+    const feedback = document.getElementById("feedback");
+    const timerLabel = document.getElementById("timerLabel");
+    const timerValue = document.getElementById("timerValue");
+    const playerCount = 4;
+    let mode = "solo";
+    let players = [];
+    let cards = [];
+    let flipped = [];
+    let eligibleResponders = [];
+    let currentPlayer = 0;
+    let phase = "setup";
+    let timerId = null;
+    let timeRemaining = 20;
+    let soloSeconds = 0;
+    let soloTimerId = null;
+    let tieRound = false;
+    let matchingCards = false;
+
+    function renderSetup() {
+      if (mode === "solo") {
+        playerSetup.innerHTML = '<label class="field-label" for="soloName">Tu nombre</label><input id="soloName" maxlength="20" value="Jugador" autocomplete="given-name">';
+        return;
+      }
+      playerSetup.innerHTML = '<label class="field-label" for="playerCount">Número de personas</label><select id="playerCount"><option value="2">2 personas</option><option value="3">3 personas</option><option value="4" selected>4 personas</option></select><div class="player-name-list" id="playerNameList"></div>';
+      renderPlayerNames();
+      document.getElementById("playerCount").addEventListener("change", renderPlayerNames);
+    }
+
+    function renderPlayerNames() {
+      const count = Number(document.getElementById("playerCount").value);
+      const list = document.getElementById("playerNameList");
+      list.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const input = document.createElement("input");
+        input.maxLength = 20;
+        input.value = `Jugador ${i + 1}`;
+        input.setAttribute("aria-label", `Nombre del jugador ${i + 1}`);
+        list.append(input);
+      }
+    }
+
+    document.querySelectorAll(".mode-option").forEach(button => {
+      button.addEventListener("click", () => {
+        mode = button.dataset.mode;
+        document.querySelectorAll(".mode-option").forEach(option => {
+          const active = option === button;
+          option.classList.toggle("active", active);
+          option.setAttribute("aria-pressed", String(active));
+        });
+        renderSetup();
+      });
+    });
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function makeDeck(pairCount = pairs.length) {
+      const selectedPairs = pairCount === pairs.length ? pairs.map((pair, id) => ({ pair, id })) : shuffle(pairs.map((pair, id) => ({ pair, id }))).slice(0, pairCount);
+      return shuffle(selectedPairs.flatMap(({ pair, id }) => [
+        { id, kind: "expression", text: pair[0], matched: false },
+        { id, kind: "answer", text: pair[1], matched: false }
+      ]));
+    }
+
+    function startGame({ isTieBreak = false } = {}) {
+      window.clearInterval(timerId);
+      window.clearInterval(soloTimerId);
+      tieRound = isTieBreak;
+      flipped = [];
+      eligibleResponders = [];
+      currentPlayer = 0;
+      phase = "select";
+      if (!isTieBreak) {
+        players = mode === "solo"
+          ? [{ name: (document.getElementById("soloName").value.trim() || "Jugador"), score: 0 }]
+          : [...document.querySelectorAll("#playerNameList input")].map((input, i) => ({ name: input.value.trim() || `Jugador ${i + 1}`, score: 0 }));
+        soloSeconds = 0;
+      }
+      cards = makeDeck(isTieBreak ? 3 : pairs.length);
+      setupPanel.style.display = "none";
+      endPanel.classList.remove("visible");
+      gameBoardArea.classList.add("visible");
+      document.getElementById("restartButton").hidden = false;
+      document.getElementById("setupButton").hidden = false;
+      document.getElementById("liveDot").classList.add("on");
+      document.getElementById("gameLabel").textContent = isTieBreak ? "Ronda de desempate" : (mode === "solo" ? "Modo solitario" : "Partida en grupo");
+      document.getElementById("instructionsFoot").textContent = isTieBreak ? "Desempate: solo 3 pares. ¡A por ellos!" : (mode === "solo" ? "Voltea dos cartas y encuentra las parejas." : "Ordenen los nombres según la edad; empieza la persona más joven.");
+      feedback.textContent = "";
+      renderBoard();
+      renderScores();
+      showDecision(false);
+      if (mode === "solo") {
+        timerLabel.classList.remove("urgent");
+        timerValue.textContent = "00:00";
+        soloTimerId = window.setInterval(() => {
+          soloSeconds++;
+          timerValue.textContent = formatTime(soloSeconds);
+        }, 1000);
+      } else {
+        timerValue.textContent = "20";
+      }
+      updateTurn();
+    }
+
+    function formatTime(seconds) {
+      return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    }
+
+    function renderBoard() {
+      board.innerHTML = "";
+      cards.forEach((card, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `memory-card face-down ${card.text.length > 44 ? "problem" : ""}`;
+        button.setAttribute("aria-label", `Carta ${index + 1}, boca abajo`);
+        button.innerHTML = `<span class="card-text">${escapeHtml(card.text)}</span>`;
+        button.addEventListener("click", () => flipCard(index));
+        board.append(button);
+      });
+      document.getElementById("deckCount").textContent = `${cards.filter(card => !card.matched).length} cartas`;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
+    }
+
+    function updateTurn() {
+      const label = document.getElementById("turnLabel");
+      label.textContent = mode === "solo" ? "Tu turno" : `Turno de ${players[currentPlayer].name}`;
+      document.getElementById("deckCount").textContent = `${cards.filter(card => !card.matched).length} cartas`;
+    }
+
+    function renderScores() {
+      const scoreRow = document.getElementById("scoreRow");
+      scoreRow.innerHTML = "";
+      players.forEach((player, index) => {
+        const chip = document.createElement("div");
+        chip.className = `score-chip ${mode !== "solo" && currentPlayer === index ? "active" : ""}`;
+        chip.innerHTML = `<div class="score-name">${escapeHtml(player.name)}</div><div class="score-value">${player.score} <small>cartas</small></div>`;
+        scoreRow.append(chip);
+      });
+    }
+
+    function flipCard(index) {
+      if (phase !== "select" || cards[index].matched || flipped.includes(index)) return;
+      const card = cards[index];
+      const button = board.children[index];
+      button.classList.remove("face-down");
+      button.setAttribute("aria-label", `${card.kind === "expression" ? "Expresión" : "Respuesta"}: ${card.text}`);
+      flipped.push(index);
+      if (flipped.length === 2) {
+        matchingCards = cards[flipped[0]].id === cards[flipped[1]].id && cards[flipped[0]].kind !== cards[flipped[1]].kind;
+        if (mode === "solo") {
+          phase = "resolve";
+          showDecision(true);
+          document.getElementById("decisionPrompt").textContent = "¿Encontraste la pareja correcta?";
+          addDecisionButton("Sí, forman un par", () => resolveSolo(true));
+          addDecisionButton("No forman un par", () => resolveSolo(false));
+        } else {
+          phase = "decide";
+          timeRemaining = 20;
+          timerLabel.classList.remove("urgent");
+          timerValue.textContent = "20";
+          showDecision(true);
+          document.getElementById("decisionPrompt").textContent = "¿Las dos cartas forman un par? Tienes 20 segundos.";
+          addDecisionButton("Sí, forman un par", () => resolveGroup(true));
+          addDecisionButton("No forman un par", () => resolveGroup(false));
+          timerId = window.setInterval(() => {
+            timeRemaining--;
+            timerValue.textContent = String(timeRemaining);
+            if (timeRemaining <= 5) timerLabel.classList.add("urgent");
+            if (timeRemaining <= 0) {
+              window.clearInterval(timerId);
+              onTimeout();
+            }
+          }, 1000);
+        }
+      }
+    }
+
+    function showDecision(show) {
+      decisionPanel.classList.toggle("visible", show);
+      decisionActions.innerHTML = "";
+    }
+
+    function addDecisionButton(label, action) {
+      const button = document.createElement("button");
+      button.className = "button-outline";
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", action, { once: true });
+      decisionActions.append(button);
+    }
+
+    function resolveSolo(answer) {
+      if (phase !== "resolve") return;
+      const correct = answer === matchingCards;
+      if (correct && matchingCards) {
+        capturePair(currentPlayer);
+        feedback.textContent = "¡Correcto! Encontraste una pareja.";
+        finishTurn(true);
+      } else {
+        feedback.textContent = correct ? "Correcto: no forman pareja. ¡Sigue buscando!" : "Esa respuesta no era. Las cartas volverán a ocultarse.";
+        finishTurn(false);
+      }
+    }
+
+    function resolveGroup(answer) {
+      if (phase !== "decide") return;
+      window.clearInterval(timerId);
+      timerLabel.classList.remove("urgent");
+      const correct = answer === matchingCards;
+      if (correct && matchingCards) {
+        capturePair(currentPlayer);
+        feedback.textContent = `¡Muy bien, ${players[currentPlayer].name}! Te llevas la pareja.`;
+        finishTurn(true);
+      } else if (correct) {
+        feedback.textContent = "¡Correcto! No forman pareja.";
+        finishTurn(false);
+      } else {
+        wrongActiveAnswer();
+      }
+    }
+
+    function onTimeout() {
+      if (phase !== "decide") return;
+      timerLabel.classList.remove("urgent");
+      wrongActiveAnswer(true);
+    }
+
+    function wrongActiveAnswer(timeout = false) {
+      phase = "respond";
+      feedback.textContent = timeout ? "Se acabó el tiempo. Los demás pueden responder." : "Respuesta incorrecta. Los demás pueden responder.";
+      if (!matchingCards) {
+        window.setTimeout(() => finishTurn(false), 1200);
+        return;
+      }
+      eligibleResponders = players.map((_, index) => index).filter(index => index !== currentPlayer);
+      document.getElementById("decisionPrompt").textContent = "¿Quién responde correctamente para ganar el par?";
+      decisionActions.innerHTML = "";
+      const list = document.createElement("div");
+      list.className = "response-list";
+      eligibleResponders.forEach(index => {
+        const row = document.createElement("div");
+        row.className = "response-row";
+        row.innerHTML = `<span>${escapeHtml(players[index].name)} responde:</span>`;
+        const actions = document.createElement("div");
+        actions.className = "response-actions";
+        ["Sí, forman par", "No forman par"].forEach((label, answerIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.addEventListener("click", () => responder(index, answerIndex === 0));
+          actions.append(button);
+        });
+        row.append(actions);
+        list.append(row);
+      });
+      decisionActions.append(list);
+    }
+
+    function responder(index, answer) {
+      if (phase !== "respond") return;
+      if (answer === matchingCards && answer) {
+        capturePair(index);
+        feedback.textContent = `¡Buen robo, ${players[index].name}! La pareja es suya.`;
+        finishTurn(true);
+      } else {
+        eligibleResponders = eligibleResponders.filter(playerIndex => playerIndex !== index);
+        const row = [...decisionActions.querySelectorAll(".response-row")].find(item => item.firstElementChild.textContent.startsWith(players[index].name));
+        if (row) row.remove();
+        feedback.textContent = `${players[index].name} no acertó. ${eligibleResponders.length ? "Aún pueden responder." : "La pareja vuelve al tablero."}`;
+        if (!eligibleResponders.length) window.setTimeout(() => finishTurn(false), 1100);
+      }
+    }
+
+    function capturePair(playerIndex) {
+      flipped.forEach(index => {
+        cards[index].matched = true;
+        board.children[index].classList.add("matched");
+        board.children[index].disabled = true;
+      });
+      players[playerIndex].score += 2;
+      renderScores();
+    }
+
+    function finishTurn(wonPair) {
+      phase = "closing";
+      window.clearInterval(timerId);
+      showDecision(false);
+      if (mode === "solo") {
+        if (wonPair) {
+          flipped = [];
+          phase = "select";
+          feedback.textContent = "¡Sigue! Encuentra las parejas que faltan.";
+          if (isGameOver()) endGame();
+        } else {
+          window.setTimeout(() => hideUnmatched(), 850);
+        }
+      } else {
+        if (!wonPair) window.setTimeout(() => hideUnmatched(), 850);
+        else moveNextPlayer();
+      }
+    }
+
+    function hideUnmatched() {
+      flipped.forEach(index => {
+        const card = cards[index];
+        if (card.matched) return;
+        const button = board.children[index];
+        button.classList.add("face-down");
+        button.setAttribute("aria-label", `Carta ${index + 1}, boca abajo`);
+      });
+      flipped = [];
+      if (mode === "solo") {
+        phase = "select";
+        if (isGameOver()) endGame();
+      } else {
+        moveNextPlayer();
+      }
+    }
+
+    function moveNextPlayer() {
+      flipped = [];
+      currentPlayer = (currentPlayer + 1) % players.length;
+      phase = "select";
+      updateTurn();
+      renderScores();
+      if (isGameOver()) endGame();
+    }
+
+    function isGameOver() {
+      return cards.every(card => card.matched);
+    }
+
+    function endGame() {
+      window.clearInterval(timerId);
+      window.clearInterval(soloTimerId);
+      phase = "end";
+      gameBoardArea.classList.remove("visible");
+      endPanel.classList.add("visible");
+      document.getElementById("liveDot").classList.remove("on");
+      document.getElementById("restartButton").hidden = true;
+      document.getElementById("setupButton").hidden = true;
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      const isTie = mode !== "solo" && sorted.length > 1 && sorted[0].score === sorted[1].score;
+      const title = document.getElementById("endTitle");
+      const message = document.getElementById("endMessage");
+      const tiebreakButton = document.getElementById("tiebreakButton");
+      tiebreakButton.hidden = true;
+      if (mode === "solo") {
+        title.textContent = "¡Completaste el tablero!";
+        message.textContent = `Encontraste las 24 parejas en ${formatTime(soloSeconds)}. ¿Puedes superar tu tiempo?`;
+        document.getElementById("endIcon").textContent = "🏆";
+      } else if (isTie && !tieRound) {
+        title.textContent = "¡Tenemos un empate!";
+        message.textContent = `${sorted.filter(player => player.score === sorted[0].score).map(player => player.name).join(" y ")} tienen ${sorted[0].score} cartas. ¡Jueguen una ronda extra con solo 3 pares!`;
+        tiebreakButton.hidden = false;
+        document.getElementById("endIcon").textContent = "🤝";
+      } else if (isTie) {
+        title.textContent = "¡Sigue el empate!";
+        message.textContent = `La ronda extra terminó empatada con ${sorted[0].score} cartas.`;
+        document.getElementById("endIcon").textContent = "🤝";
+      } else {
+        title.textContent = `¡Gana ${sorted[0].name}!`;
+        message.textContent = `${sorted[0].name} reunió ${sorted[0].score} cartas. ¡Buen juego!`;
+        document.getElementById("endIcon").textContent = "🏆";
+      }
+    }
+
+    function returnToSetup() {
+      window.clearInterval(timerId);
+      window.clearInterval(soloTimerId);
+      phase = "setup";
+      gameBoardArea.classList.remove("visible");
+      endPanel.classList.remove("visible");
+      setupPanel.style.display = "";
+      document.getElementById("restartButton").hidden = true;
+      document.getElementById("setupButton").hidden = true;
+      document.getElementById("liveDot").classList.remove("on");
+      document.getElementById("gameLabel").textContent = "Partida nueva";
+      renderSetup();
+    }
+
+    document.getElementById("startButton").addEventListener("click", () => startGame());
+    document.getElementById("restartButton").addEventListener("click", () => startGame());
+    document.getElementById("setupButton").addEventListener("click", returnToSetup);
+    document.getElementById("playAgainButton").addEventListener("click", () => startGame());
+    document.getElementById("tiebreakButton").addEventListener("click", () => startGame({ isTieBreak: true }));
+    renderSetup();
+  </script>
+</body>
+</html>
